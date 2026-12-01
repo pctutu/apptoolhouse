@@ -1,0 +1,26 @@
+{
+  "name": "@apptoolhouse/installer",
+  "version": "1.0.0",
+  "private": false,
+  "description": "AppToolhouse verified software download manager",
+  "author": "AppToolhouse",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-build-files.mjs",
+    "tauri:prepare": "npm run build && node scripts/copy-tauri-files.mjs",
+    "tauri:dev": "npm run tauri:prepare && tauri dev",
+    "tauri:build": "npm run tauri:prepare && tauri build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@tauri-apps/cli": "^2.9.1",
+    "png-to-ico": "^3.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@apptoolhouse/catalog": "*",
+    "@tauri-apps/api": "^2.9.1"
+  }
+}

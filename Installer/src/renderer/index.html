@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: http://tauri.localhost http://ipc.localhost http://127.0.0.1:* https:; frame-src 'self' http://tauri.localhost http://ipc.localhost http://127.0.0.1:* https:; img-src 'self' http://tauri.localhost http://ipc.localhost http://127.0.0.1:* data: https:; style-src 'self' http://tauri.localhost http://127.0.0.1:* 'unsafe-inline'; script-src 'self' http://tauri.localhost http://127.0.0.1:* 'unsafe-inline'; connect-src 'self' http://tauri.localhost http://ipc.localhost http://127.0.0.1:* https:">
+  <title>AppToolhouse</title>
+  <link rel="stylesheet" href="shell.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#browse"><span class="brand-mark">A</span><span>AppToolhouse</span></a>
+      <span class="sidebar-label" data-i18n="yourLibrary">YOUR LIBRARY</span>
+      <nav class="shell-nav" aria-label="Installer navigation">
+        <button class="selected" data-view="browse"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg><span data-i18n="browse">Browse</span></button>
+        <button data-view="downloads"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg><span data-i18n="downloads">Downloads</span> <em id="download-count" hidden>0</em></button>
+        <button data-view="installed"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-i18n="installed">Installed</span></button>
+        <button data-view="settings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 15a2 2 0 0 0 .3 2l-1.4 1.4a2 2 0 0 0-2-.3 2 2 0 0 0-1.2 1.7h-2a2 2 0 0 0-1.2-1.7 2 2 0 0 0-2 .3L8.1 17a2 2 0 0 0 .3-2 2 2 0 0 0-1.7-1.2v-2A2 2 0 0 0 8.4 10a2 2 0 0 0-.3-2l1.4-1.4a2 2 0 0 0 2 .3A2 2 0 0 0 12.7 5h2a2 2 0 0 0 1.2 1.7 2 2 0 0 0 2-.3L19.3 8a2 2 0 0 0-.3 2 2 2 0 0 0 1.7 1.2v2A2 2 0 0 0 19 15Z"/></svg><span data-i18n="settings">Settings</span></button>
+      </nav>
+      <div class="sidebar-foot"><span class="status-light"></span><span data-i18n="manager">Download manager</span><small data-i18n="previewBuild">Preview build</small></div>
+    </aside>
+    <main class="main-panel">
+      <header class="topbar"><div class="location"><span class="status-light"></span><span>AppToolhouse</span><b>/</b><strong id="breadcrumb" data-i18n="browseSoftware">Browse software</strong></div></header>
+      <section class="panel view-browse" data-panel="browse"><div class="webview"><iframe title="AppToolhouse software library" id="catalog-frame" referrerpolicy="no-referrer"></iframe></div></section>
+      <section class="panel view-downloads" data-panel="downloads" hidden><div class="page-heading"><div><span class="eyebrow" data-i18n="nativeDownloads">NATIVE DOWNLOADS</span><h1 data-i18n="downloads">Downloads</h1><p data-i18n="verifiedSaved">Verified packages are saved to your AppToolhouse downloads folder.</p></div><button class="secondary-button" id="open-downloads" data-i18n="openFolder">Open folder</button></div><div class="download-list" id="download-list"><div class="empty-state" data-i18n="noDownloads">No downloads yet.</div></div></section>
+      <section class="panel view-installed" data-panel="installed" hidden><div class="page-heading"><div><span class="eyebrow" data-i18n="nativeInstalled">APPTOOLHOUSE INSTALL LOG</span><h1 data-i18n="installed">Installed</h1><p data-i18n="installLogOnly">This list contains only installations recorded by AppToolhouse.</p></div></div><div class="download-list" id="installed-list"><div class="empty-state" data-i18n="noInstalls">No installations recorded yet.</div></div></section>
+        <section class="panel view-settings" data-panel="settings" hidden><div class="page-heading"><div><span class="eyebrow" data-i18n="preferences">APP PREFERENCES</span><h1 data-i18n="settings">Settings</h1><p data-i18n="manageVerified">Manage where your verified packages are kept.</p></div></div><div class="settings-list"><div><span><b data-i18n="language">Language</b><small data-i18n="languageHelp">Choose the language used in the desktop app.</small></span><select id="settings-language-select" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="ja">日本語</option><option value="ko">한국어</option></select></div><div><span><b data-i18n="downloadsFolder">Downloads folder</b><small data-i18n="profileFolder">AppToolhouse-managed folder in your user profile</small></span><button class="secondary-button" id="settings-open-folder" data-i18n="openFolder">Open folder</button></div><div><span><b data-i18n="openSourceNotices">Open source notices</b><small data-i18n="openSourceNoticesHelp">License information for software in this edition.</small></span><button class="secondary-button" id="settings-open-source-notices" data-i18n="openNotices">Open notices</button></div><div><span><b data-i18n="contactSupport">Contact support</b><small>support@apptoolhouse.com</small></span><a class="secondary-button" href="mailto:support@apptoolhouse.com" data-i18n="emailSupport">Email support</a></div></div></section>
+      <footer class="shell-footer"><span>AppToolhouse</span><span data-i18n="footer">Downloads are verified before you open them.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="locales.js"></script>
+  <script src="tauri-bridge.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>
