@@ -82,7 +82,11 @@ fn spawn_download(app: AppHandle, id: String, parsed: reqwest::Url, expected: St
 #[tauri::command] fn get_platform() -> String { if cfg!(target_os = "macos") { "macos".into() } else { "windows".into() } }
 #[tauri::command] fn get_architecture() -> String { if cfg!(target_arch = "aarch64") { "arm64".into() } else { "x64".into() } }
 fn embedded_site_url(is_windows: bool) -> &'static str { if is_windows { "http://tauri.localhost/site/" } else { "tauri://localhost/site/" } }
-#[tauri::command] fn get_site_url(app: AppHandle) -> String { let c = load_config(&app); if c.mode == "database" { format!("{}/software/", c.site_url.trim_end_matches('/')) } else { embedded_site_url(cfg!(target_os = "windows")).into() } }
+fn configured_site_url(config: &AppConfig, is_windows: bool) -> String {
+  if config.mode == "database" { format!("{}/", config.site_url.trim_end_matches('/')) }
+  else { embedded_site_url(is_windows).into() }
+}
+#[tauri::command] fn get_site_url(app: AppHandle) -> String { configured_site_url(&load_config(&app), cfg!(target_os = "windows")) }
 #[tauri::command] fn get_app_config(app: AppHandle) -> AppConfig { load_config(&app) }
 #[tauri::command] async fn refresh_catalog(app: AppHandle) -> Result<String, String> { let c = load_config(&app); if c.mode != "database" { return Ok("html-mode".into()); } let url = c.database_url.ok_or("Database URL is not configured.")?; let parsed = reqwest::Url::parse(&url).map_err(|_| "Database URL is invalid.")?; if parsed.scheme() != "https" { return Err("Database URL must use HTTPS.".into()); } let bytes = reqwest::Client::new().get(parsed).send().await.map_err(|e| e.to_string())?.error_for_status().map_err(|e| e.to_string())?.bytes().await.map_err(|e| e.to_string())?; let _: serde_json::Value = serde_json::from_slice(&bytes).map_err(|_| "Catalog endpoint did not return JSON.")?; let path = cached_catalog_path(&app)?; fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?; let tmp = path.with_extension("json.tmp"); fs::write(&tmp, &bytes).map_err(|e| e.to_string())?; fs::rename(tmp, path).map_err(|e| e.to_string())?; Ok("updated".into()) }
 #[tauri::command] fn list_installs(app: AppHandle, state: State<'_, AppState>) -> Vec<InstallRecord> { let mut x = state.installs.lock().unwrap(); if x.is_empty() { *x = load_installs(&app); } x.clone() }
@@ -367,6 +371,14 @@ mod tests {
   fn embedded_site_uses_the_platform_default_origin() {
     assert_eq!(embedded_site_url(true), "http://tauri.localhost/site/");
     assert_eq!(embedded_site_url(false), "tauri://localhost/site/");
+  }
+
+  #[test]
+  fn remote_site_url_returns_only_the_configured_base_path() {
+    let mut config = AppConfig::default();
+    config.mode = "database".into();
+    config.site_url = "https://pctutu.github.io/apptoolhouse/".into();
+    assert_eq!(configured_site_url(&config, true), "https://pctutu.github.io/apptoolhouse/");
   }
 
   #[test]
