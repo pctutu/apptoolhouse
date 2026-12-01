@@ -1,4 +1,0 @@
-User-Agent: *
-Allow: /
-
-Sitemap: https://pctutu.github.io/apptoolhouse/sitemap.xml
