@@ -41,7 +41,9 @@ function renderLocale() {
       // Tauri asset host) when switching between the English and localized
       // directory routes.
       const basePath = siteUrl.pathname.endsWith('/') ? siteUrl.pathname : `${siteUrl.pathname}/`;
-      const localizedPath = siteLocale === 'en' ? 'software/' : `${siteLocale}/software/`;
+      const localizedPath = currentView === 'browse'
+        ? (siteLocale === 'en' ? '' : `${siteLocale}/`)
+        : (siteLocale === 'en' ? 'software/' : `${siteLocale}/software/`);
       frameUrl = new URL(localizedPath, new URL(basePath, siteUrl));
     } else {
       frameUrl = new URL(siteLocale === 'zh' ? 'zh/index.html' : 'index.html', siteUrl);
